@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Один вопрос</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #ffe6ee, #fff5e4);
+      color: #2b1e24;
+      overflow: hidden;
+      padding: 20px;
+    }
+    .card {
+      position: relative;
+      max-width: 420px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(120, 40, 70, 0.12);
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 12px; }
+    p { font-size: 1.05rem; line-height: 1.5; margin-bottom: 24px; color: #523b45; }
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      min-height: 48px;
+      position: relative;
+    }
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    #yesBtn {
+      background: #ff4d79;
+      color: #fff;
+      font-weight: 600;
+    }
+    #yesBtn:hover { transform: scale(1.06); background: #e63966; }
+    #noBtn {
+      background: #ece4e8;
+      color: #4a3740;
+    }
+    .result { display: none; margin-top: 12px; font-weight: 600; color: #c92a54; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="title">Привет</h1>
+    <p id="text">Я сделал эту страницу, потому что давно хотел сказать одну вещь...</p>
+    <div class="buttons" id="actions">
+      <button id="nextBtn" style="background:#ff4d79;color:#fff;">Дальше</button>
+    </div>
+    <div class="result" id="result">Ура! Напиши мне, когда будешь готов погулять</div>
+  </div>
+
+  <script>
+    const steps = [
+      {
+        title: "Знаешь...",
+        text: "С тобой даже обычные дни ощущаются легче и теплее.",
+        mode: "next"
+      },
+      {
+        title: "Короче, без долгих речей",
+        text: "Ты мне очень нравишься. Пойдём на свидание на этих выходных?",
+        mode: "choice"
+      }
+    ];
+
+    let step = 0;
+    const titleEl = document.getElementById("title");
+    const textEl = document.getElementById("text");
+    const actionsEl = document.getElementById("actions");
+    const resultEl = document.getElementById("result");
+
+    function render() {
+      const current = steps[step];
+      titleEl.textContent = current.title;
+      textEl.textContent = current.text;
+
+      if (current.mode === "next") {
+        actionsEl.innerHTML = `<button id="nextBtn" style="background:#ff4d79;color:#fff;">Дальше</button>`;
+        document.getElementById("nextBtn").onclick = () => {
+          step++;
+          render();
+        };
+      } else {
+        actionsEl.innerHTML = `
+          <button id="yesBtn">Да, давай</button>
+          <button id="noBtn">Подумаю</button>
+        `;
+        const yesBtn = document.getElementById("yesBtn");
+        const noBtn = document.getElementById("noBtn");
+        let yesScale = 1;
+
+        yesBtn.onclick = () => {
+          actionsEl.style.display = "none";
+          textEl.textContent = "Честно, я немного волновался, пока писал это.";
+          resultEl.style.display = "block";
+        };
+
+        const dodge = () => {
+          const maxX = 110;
+          const maxY = 60;
+          const x = (Math.random() * 2 - 1) * maxX;
+          const y = (Math.random() * 2 - 1) * maxY;
+          noBtn.style.position = "relative";
+          noBtn.style.transform = `translate(${x}px, ${y}px)`;
+          yesScale = Math.min(yesScale + 0.12, 1.5);
+          yesBtn.style.transform = `scale(${yesScale})`;
+        };
+
+        noBtn.onmouseenter = dodge;
+        noBtn.onclick = dodge;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
